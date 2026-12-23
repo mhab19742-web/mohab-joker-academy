@@ -4457,6 +4457,12 @@ if("serviceWorker" in navigator){
     chip.classList.add("on");
   }
   window.addEventListener("load",function(){
+    // نضّف أي service worker قديم متسجل من مسار الأكاديمية القديم (جهاز منزّل النسخة القديمة)
+    try{
+      navigator.serviceWorker.getRegistrations().then(function(rs){
+        rs.forEach(function(r){ if(String(r.scope).indexOf("/mohab-tools-bot/") >= 0) r.unregister(); });
+      }).catch(function(){});
+    }catch(_){}
     navigator.serviceWorker.register("./sw.js").then(function(reg){
       // أي نسخة جديدة بتستلم السيطرة: بنعرض شريط، ومش بنعمل reload لوحدنا
       navigator.serviceWorker.addEventListener("controllerchange",function(){
