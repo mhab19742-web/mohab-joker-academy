@@ -493,6 +493,7 @@ const UI = {
     t4:"اللي بيتخزن على السيرفر: كود التفعيل، والاسم اللي سجلت بيه، وبداية خطتك ونهايتها، والدروس اللي خلصتها ودرجات الاختبارات. السبب إن تقدمك يرجعلك لو غيرت الموبايل أو مسحت المتصفح — بنفس الكود ونفس الاسم.",
     t5:"اللي بيفضل على جهازك بس: اللغة، وشهادة الإتمام، وفتح قسم VIP. البيانات على سيرفر Cloudflare، ومهاب صاحب الأكاديمية هو اللي بيشوفها — مفيش بيع بيانات ولا إعلانات. ولما تطلب كود من البوت، البوت بيوصله اسمك ويوزرنيمك والـ ID والخطة اللي اخترتها.",
     t6:"مفيش حذف أوتوماتيك للبيانات. لو عايز اسمك وتقدمك يتشالوا، كلّم مهاب على تيليجرام. وبنحتفظ بحق إيقاف أي كود أو حساب يخالف الشروط دي.",
+    t7:"شهادة الإتمام: لما تخلص مسار، اسمك والمسار وتاريخ الإتمام ورقم تحقق عشوائي بيتسجلوا على سيرفر الأكاديمية، عشان أي حد يتأكد من الشهادة برقم التحقق. رقم التحقق بيوري الاسم والمسار والتاريخ بس.",
     reg_kicker:"تسجيل الدخول", reg_title:"سجّل وابدأ", reg_lede:"اكتب اسمك والكود اللي وصلك.",
     reg_name:"الاسم", reg_name_ph:"اسمك زي ما يظهر في الشهادة", reg_code:"كود التفعيل", reg_code_ph:"اكتب الكود اللي وصلك",
     reg_btn:"تفعيل وابدأ", reg_hint:"الكود بيوصلك من مهاب على تيليجرام بعد الاشتراك. مفيش كود؟ كلّمه.",
@@ -518,6 +519,7 @@ const UI = {
     verify_name:"الاسم", verify_track:"المسار", verify_date:"تاريخ الإتمام", verify_code:"كود الشهادة",
     verify_note:"البيانات دي هي اللي على الشهادة نفسها. الكود محسوب من الاسم والمسار والتاريخ، فأي تغيير فيهم بيلغي التحقق.",
     verify_bad_hint:"راجع اللينك أو الكود. لو اللينك اتغيّر فيه أي حرف، التحقق هيفشل.",
+    verify_note_server:"الرقم ده صادر من سيرفر الأكاديمية وقت إصدار الشهادة، وأي حد يقدر يتأكد منه من غير بيانات صاحب الشهادة.",
     verify_loading:"بنتأكد من الشهادة على السيرفر…", verify_off:"مش قادرين نتأكد دلوقتي",
     verify_off_hint:"التحقق من الشهادة محتاج نت. جرّب تاني لما النت يرجع.", verify_retry:"جرّب تاني",
     verify_legacy:"التحقق هنا محلي على المتصفح. الشهادات اللي بتتسجل على السيرفر بتبقى معاها شهادة تحقق مستقلة.",
@@ -605,6 +607,7 @@ const UI = {
     t4:"Stored on the server: your activation code, the name you registered with, your plan start and end dates, and which lessons and quizzes you finished with their scores. The reason is so your progress comes back if you change phone or clear the browser, with the same code and the same name.",
     t5:"Stored on your device only: language, your completion certificate and the VIP unlock. The data sits on a Cloudflare worker, and Mohab, the academy owner, is the one who sees it. No data selling and no ads. When you request a code from the bot, the bot receives your name, username, id and the plan you picked.",
     t6:"There is no automatic deletion. If you want your name and progress removed, message Mohab on Telegram. We may deactivate any code or account that breaks these terms.",
+    t7:"Completion certificates: when you finish a track, your name, the track, the completion date and a random verification ID are stored on the academy server so anyone can check the certificate with that ID. The ID shows only the name, track and date.",
     reg_kicker:"Sign in", reg_title:"Register and start", reg_lede:"Enter your name and the code you received.",
     reg_name:"Name", reg_name_ph:"The name that appears on your certificate", reg_code:"Activation code", reg_code_ph:"Your activation code",
     reg_btn:"Activate and start", reg_hint:"You receive a code from Mohab on Telegram after subscribing. No code? Message him.",
@@ -630,6 +633,7 @@ const UI = {
     verify_name:"Name", verify_track:"Track", verify_date:"Completed on", verify_code:"Certificate code",
     verify_note:"This is exactly what is on the certificate. The code is computed from the name, track and date, so changing any of them breaks the check.",
     verify_bad_hint:"Check the link or the code. Any edited character breaks the check.",
+    verify_note_server:"This ID was issued by the academy server when the certificate was created. Anyone can check it without needing the holder's details.",
     verify_loading:"Checking the certificate with the server…", verify_off:"Cannot verify right now",
     verify_off_hint:"Certificate checks need a connection. Try again when you are online.", verify_retry:"Try again",
     verify_legacy:"This check runs locally in the browser. Certificates saved on the server get their own verification ID.",
@@ -3008,7 +3012,7 @@ const VIP_ITEMS = [
 
 /* ====================== الحالة ====================== */
 const LS_KEY = "joker_academy_v1";
-const TERMS_VERSION = "2026-12-23b";   // لو النص اتغير، ارفع الرقم ده عشان الكل يشوف الشروط تاني
+const TERMS_VERSION = "2026-12-23c";   // لو النص اتغير، ارفع الرقم ده عشان الكل يشوف الشروط تاني
 const DEFAULT_STATE = { lang:"ar", name:"", vip:false, done:{}, certDate:{}, certVid:{}, last:null,
   terms:false, termsAt:"", activated:false, plan:"", activatedAt:"", expiresAt:"", usedCode:"",
   daily:null, streak:{ n:0, last:"" } };
@@ -3194,7 +3198,7 @@ function codeError(reason){
 }
 
 function termsBody(){
-  return '<ol class="terms-list">'+[1,2,3,4,5,6].map(n=>'<li>'+esc(t("t"+n))+'</li>').join("")+'</ol>';
+  return '<ol class="terms-list">'+[1,2,3,4,5,6,7].map(n=>'<li>'+esc(t("t"+n))+'</li>').join("")+'</ol>';
 }
 function viewTerms(){
   return '<div class="gate"><div class="card">'
@@ -3603,8 +3607,9 @@ async function ensureCertVid(tr){
         date: S.certDate[tr.id] || todayISO()
       })
     });
-    if(!res.ok) return "";
-    const d = await res.json();
+    let d = {};
+    try{ d = await res.json(); }catch(_){ d = {}; }
+    if(!res.ok || d.ok === false) return "";
     const vid = d.id || d.vid || d.verification_id || d.verify_id || "";
     if(!vid) return "";
     S.certVid[tr.id] = { vid: String(vid), at: new Date().toISOString() };
@@ -3627,8 +3632,10 @@ async function certVerifyServer(vid){
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ id: vid })
     });
-    if(!res.ok) throw new Error("http "+res.status);
-    const d = await res.json();
+    if(res.status >= 500) throw new Error("http "+res.status);
+    let d = {};
+    try{ d = await res.json(); }catch(_){ d = {}; }
+    if(res.ok === false && d.valid === undefined && !d.reason) throw new Error("http "+res.status);
     const ok = !!d.valid;
     const tr = T(d.track || "");
     const trackName = tr ? D(tr).n : (d.track || "—");
@@ -3641,7 +3648,7 @@ async function certVerifyServer(vid){
         + '<div>'+esc(t("verify_date"))+'<b>'+esc(fmtISO(d.date||""))+'</b></div>'
         + '<div>'+esc(t("verify_code"))+'<b dir="ltr" style="font-family:monospace">'+esc(vid)+'</b></div>'
         + '</div>'
-        + '<p class="small mt16">'+esc(t("verify_note"))+'</p>';
+        + '<p class="small mt16">'+esc(t("verify_note_server"))+'</p>';
     }else{
       box.innerHTML = '<div style="font-size:34px">⚠️</div>'
         + '<h2 style="justify-content:center">'+esc(t("verify_bad"))+'</h2>'
